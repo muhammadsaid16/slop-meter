@@ -168,9 +168,13 @@ async function main(): Promise<void> {
     const tierBadge = colorizeByTier(archetype.tier, pc.bold(`[ ${archetype.title} ]`));
     const scoreDisplay = colorizeByTier(archetype.tier, pc.bold(`${slopScore}%`));
 
+    const commitLabel = git.totalCommits === 1 ? 'commit' : 'commits';
+    const fileLabel = code.filesScanned === 1 ? 'tracked source file' : 'tracked source files';
+    const obviousLabel = code.obviousComments === 1 ? 'Captain Obvious comment' : 'Captain Obvious comments';
+
     const summaryLines = [
       `${pc.dim('Repository:')}  ${pc.bold(git.repoName)} ${pc.dim(`(${git.branch})`)}`,
-      `${pc.dim('Scope:')}       ${pc.white(`${git.totalCommits} commits`)} ${pc.dim('•')} ${pc.white(`${code.filesScanned} tracked source files`)} ${pc.dim(`(${code.totalCodeLines.toLocaleString()} LOC)`)}`,
+      `${pc.dim('Scope:')}       ${pc.white(`${git.totalCommits} ${commitLabel}`)} ${pc.dim('•')} ${pc.white(`${code.filesScanned} ${fileLabel}`)} ${pc.dim(`(${code.totalCodeLines.toLocaleString()} LOC)`)}`,
       '',
       `${pc.bold('SLOP SCORE:')}  ${scoreDisplay}  ${tierBadge}`,
       `${renderProgressBar(slopScore, 34, archetype.tier)}  ${pc.dim(`${slopScore}/100`)}`,
@@ -188,7 +192,7 @@ async function main(): Promise<void> {
 
     heuristicLines.push('');
     heuristicLines.push(
-      `${pc.dim('Extra Signals:')} ${pc.white(`${highlights.tryCatchBloatPercent}%`)} try/catch-to-fn ratio ${pc.dim('•')} ${pc.white(`${code.obviousComments}`)} Captain Obvious comments ${pc.dim('•')} peak ${pc.white(`${highlights.peakBurstSpeed} LOC/min`)}`
+      `${pc.dim('Extra Signals:')} ${pc.white(`${highlights.tryCatchBloatPercent}%`)} try/catch-to-fn ratio ${pc.dim('•')} ${pc.white(`${code.obviousComments}`)} ${obviousLabel} ${pc.dim('•')} peak ${pc.white(`${highlights.peakBurstSpeed} LOC/min`)}`
     );
 
     note(heuristicLines.join('\n'), 'Forensic Breakdown');

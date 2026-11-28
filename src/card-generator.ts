@@ -151,7 +151,8 @@ export function generateShareCard({ git, report, outPath }: GenerateCardOptions)
   // Target metadata eyebrow
   ctx.font = '600 13px monospace';
   ctx.fillStyle = '#71717A';
-  const rawMeta = `TARGET REPOSITORY  •  BRANCH: ${git.branch}  •  ${git.totalCommits} COMMITS SCANNED`;
+  const commitWord = git.totalCommits === 1 ? 'COMMIT' : 'COMMITS';
+  const rawMeta = `TARGET REPOSITORY  •  BRANCH: ${git.branch}  •  ${git.totalCommits} ${commitWord} SCANNED`;
   const fittedMeta = fitText(ctx, rawMeta, CONTENT_WIDTH, 13, 10, '600', 'monospace');
   ctx.font = `600 ${fittedMeta.fontSize}px monospace`;
   ctx.fillText(fittedMeta.displayText, PADDING_X, 118);

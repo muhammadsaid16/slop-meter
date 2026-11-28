@@ -133,7 +133,7 @@ export function calculateSlopScore(
       weight: 0.25,
       score: panicScore,
       weightedContribution: Number((panicScore * 0.25).toFixed(2)),
-      summary: `${git.panicCommits} rapid (<3m) same-file bursts`,
+      summary: `${git.panicCommits} rapid (<3m) same-file ${git.panicCommits === 1 ? 'burst' : 'bursts'}`,
     },
     {
       id: 'mega',
@@ -141,7 +141,7 @@ export function calculateSlopScore(
       weight: 0.25,
       score: megaScore,
       weightedContribution: Number((megaScore * 0.25).toFixed(2)),
-      summary: `${git.megaCommits} mega-diffs (>400 LOC), peak ${git.peakBurstSpeed} LOC/min`,
+      summary: `${git.megaCommits} ${git.megaCommits === 1 ? 'mega-diff' : 'mega-diffs'} (>400 LOC), peak ${git.peakBurstSpeed} LOC/min`,
     },
     {
       id: 'comments',
@@ -149,7 +149,7 @@ export function calculateSlopScore(
       weight: 0.2,
       score: commentScore,
       weightedContribution: Number((commentScore * 0.2).toFixed(2)),
-      summary: `${(code.commentToCodeRatio * 100).toFixed(1)}% comment ratio, ${code.obviousComments} obvious comments`,
+      summary: `${(code.commentToCodeRatio * 100).toFixed(1)}% comment ratio, ${code.obviousComments} obvious ${code.obviousComments === 1 ? 'comment' : 'comments'}`,
     },
     {
       id: 'aiCommits',
