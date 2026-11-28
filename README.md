@@ -7,6 +7,10 @@
 [![Zero Config](https://img.shields.io/badge/setup-zero--config%20npx-3B82F6?style=for-the-badge)](https://github.com/muhammadsaid16/slop-meter)
 [![License: MIT](https://img.shields.io/badge/license-MIT-EAB308?style=for-the-badge)](./LICENSE)
 
+<p align="center">
+  <img src="./assets/slop-card.png" alt="slop-meter generated share card" width="100%" />
+</p>
+
 ---
 
 ## Quickstart
