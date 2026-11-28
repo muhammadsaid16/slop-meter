@@ -1,0 +1,5 @@
+node_modules/
+dist/
+slop-card.png
+*.log
+.DS_Store

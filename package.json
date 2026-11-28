@@ -1,0 +1,45 @@
+{
+  "name": "slop-meter",
+  "version": "1.0.0",
+  "description": "100% local git forensic CLI that calculates your repo's Vibe Coding / AI Slop Score and generates a viral PNG share card.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "slop-meter": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "git",
+    "cli",
+    "ai",
+    "vibe-coding",
+    "slop",
+    "code-quality",
+    "analytics",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.10.1",
+    "@napi-rs/canvas": "^0.1.70",
+    "commander": "^13.1.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2"
+  }
+}
