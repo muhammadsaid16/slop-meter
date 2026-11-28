@@ -9,13 +9,25 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
     "start": "node dist/index.js"
+  },
+  "author": "muhammadsaid16",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muhammadsaid16/slop-meter.git"
+  },
+  "homepage": "https://github.com/muhammadsaid16/slop-meter#readme",
+  "bugs": {
+    "url": "https://github.com/muhammadsaid16/slop-meter/issues"
   },
   "keywords": [
     "git",

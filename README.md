@@ -27,26 +27,35 @@ That's it. `slop-meter` inspects your local Git history and tracked source files
 
 ## CLI Options
 
-| Flag | Default | Description |
+```bash
+npx slop-meter [path] [options]
+```
+
+| Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
+| `[path]` | `.` | Path to the local Git repository to analyze |
 | `-n, --commits <number>` | `150` | Number of recent commits to analyze (alias: `--limit`) |
 | `-o, --out <path>` | `slop-card.png` | Output file path for the generated PNG share card |
 | `--no-card` | `false` | Print the terminal report only without generating a PNG |
 | `--json` | `false` | Output raw JSON metrics for CI pipelines and scripting |
+| `--max-score <number>` | — | Exit with code `1` if `slopScore` exceeds this threshold (`0–100`) |
 | `-V, --version` | — | Show CLI version |
 | `-h, --help` | — | Show help |
 
 ### Examples
 
 ```bash
+# Analyze another local repo without changing directories
+npx slop-meter ../my-other-project
+
 # Scan the last 300 commits and save the share card to a custom path
 npx slop-meter -n 300 -o ./assets/my-slop-card.png
 
 # Terminal report only (skip PNG generation)
 npx slop-meter --no-card
 
-# Output machine-readable JSON for CI/dashboards
-npx slop-meter --json --no-card
+# Output machine-readable JSON & fail CI if slop score > 70%
+npx slop-meter --json --no-card --max-score 70
 ```
 
 ---
@@ -92,9 +101,10 @@ git clone https://github.com/muhammadsaid16/slop-meter.git
 cd slop-meter
 npm install
 npm run build
+npm test
 node dist/index.js
 ```
 
 ## License
 
-MIT
+[MIT](./LICENSE)

@@ -1,5 +1,6 @@
 import { intro, log, note, outro, spinner } from '@clack/prompts';
 import { Command } from 'commander';
+import * as fs from 'node:fs';
 import * as path from 'node:path';
 import pc from 'picocolors';
 import { generateShareCard } from './card-generator.js';
@@ -13,6 +14,7 @@ interface CliOptions {
   out: string;
   card: boolean; // Commander maps --no-card to card: false
   json?: boolean;
+  maxScore?: string;
 }
 
 function colorizeByTier(tier: Archetype['tier'], text: string): string {
@@ -64,6 +66,25 @@ function parsePositiveInt(raw: string, flagName: string): number {
   return parsed;
 }
 
+function parseMaxScore(raw: string): number {
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100 || String(parsed) !== raw.trim()) {
+    throw new Error(`Invalid value for --max-score: "${raw}". Expected an integer between 0 and 100.`);
+  }
+  return parsed;
+}
+
+function resolveTargetDir(rawPath: string): string {
+  const resolved = path.resolve(process.cwd(), rawPath);
+  if (!fs.existsSync(resolved)) {
+    throw new GitRepoError(`Target path does not exist: ${resolved}`);
+  }
+  if (!fs.statSync(resolved).isDirectory()) {
+    throw new GitRepoError(`Target path is not a directory: ${resolved}`);
+  }
+  return resolved;
+}
+
 async function main(): Promise<void> {
   const program = new Command();
 
@@ -73,20 +94,27 @@ async function main(): Promise<void> {
       '100% local Git forensic CLI that calculates your Vibe Coding / AI Slop Score and generates a viral PNG share card.'
     )
     .version('1.0.0')
+    .argument('[path]', 'Path to the Git repository to analyze', '.')
     .option('-n, --commits <number>', 'Number of commits to analyze', '150')
     .option('--limit <number>', 'Alias for --commits')
     .option('-o, --out <path>', 'Output path for PNG share card', 'slop-card.png')
     .option('--no-card', 'Print terminal report only without generating PNG')
-    .option('--json', 'Output raw JSON metrics for CI/scripting');
+    .option('--json', 'Output raw JSON metrics for CI/scripting')
+    .option('--max-score <number>', 'Exit with code 1 if slopScore exceeds this threshold (0-100)');
 
   program.parse(process.argv);
   const opts = program.opts<CliOptions>();
+  const targetArg = program.args[0] ?? '.';
   const isJson = Boolean(opts.json);
 
   let commitLimit: number;
+  let maxScore: number | undefined;
   try {
     const rawLimit = opts.limit ?? opts.commits;
     commitLimit = parsePositiveInt(rawLimit, opts.limit ? '--limit' : '--commits');
+    if (opts.maxScore !== undefined) {
+      maxScore = parseMaxScore(opts.maxScore);
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     if (isJson) {
@@ -101,12 +129,14 @@ async function main(): Promise<void> {
 
   if (isJson) {
     try {
-      const git = analyzeGitHistory(cwd, commitLimit);
+      const targetDir = resolveTargetDir(targetArg);
+      const git = analyzeGitHistory(targetDir, commitLimit);
       const code = scanCodebase(git.repoRoot);
       const report = calculateSlopScore(git, code);
       const cardPath = opts.card
         ? generateShareCard({ git, report, outPath: opts.out })
         : null;
+      const thresholdExceeded = maxScore !== undefined && report.slopScore > maxScore;
 
       console.log(
         JSON.stringify(
@@ -120,6 +150,7 @@ async function main(): Promise<void> {
             archetype: report.archetype,
             breakdown: report.breakdown,
             highlights: report.highlights,
+            ...(maxScore !== undefined ? { maxScore, thresholdExceeded } : {}),
             git,
             code,
             cardPath,
@@ -128,7 +159,7 @@ async function main(): Promise<void> {
           2
         )
       );
-      process.exit(0);
+      process.exit(thresholdExceeded ? 1 : 0);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error(JSON.stringify({ error: message }));
@@ -144,7 +175,8 @@ async function main(): Promise<void> {
   spin.start('Inspecting local git commit history...');
 
   try {
-    const git = analyzeGitHistory(cwd, commitLimit);
+    const targetDir = resolveTargetDir(targetArg);
+    const git = analyzeGitHistory(targetDir, commitLimit);
 
     spin.message(`Scanning tracked source files in ${pc.bold(git.repoName)}...`);
     const code = scanCodebase(git.repoRoot);
@@ -210,14 +242,25 @@ async function main(): Promise<void> {
       log.info(pc.dim('Crime Scene Files: None detected (zero <3m same-file panic loops).'));
     }
 
+    const thresholdExceeded = maxScore !== undefined && slopScore > maxScore;
+
     if (generatedCardPath) {
       const relCard = path.relative(cwd, generatedCardPath) || path.basename(generatedCardPath);
-      outro(
-        `${pc.green('✔')} Share card saved to ${pc.bold(pc.cyan(relCard))} ${pc.dim('(1200x675 PNG)')}`
+      log.success(
+        `Share card saved to ${pc.bold(pc.cyan(relCard))} ${pc.dim('(1200x675 PNG)')}`
       );
     } else {
-      outro(`${pc.yellow('ℹ')} Terminal report only (--no-card enabled).`);
+      log.info(pc.dim('Terminal report only (--no-card enabled).'));
     }
+
+    if (thresholdExceeded) {
+      outro(
+        pc.red(`✖ Slop Score (${slopScore}%) exceeded --max-score threshold (${maxScore}%).`)
+      );
+      process.exit(1);
+    }
+
+    outro(pc.dim('Audit complete — 100% local, zero telemetry.'));
   } catch (err) {
     spin.stop(pc.red('Audit aborted.'));
     if (err instanceof GitRepoError) {
